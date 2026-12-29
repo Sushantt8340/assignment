@@ -18,6 +18,7 @@ const allowedOrigins = new Set(
   [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'https://aegis-scan-app.netlify.app',
     ...(process.env.FRONTEND_ORIGIN ? process.env.FRONTEND_ORIGIN.split(',') : []),
     ...(process.env.ENVIRONMENT_URL ? process.env.ENVIRONMENT_URL.split(',') : []),
   ]
