@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -46,9 +47,11 @@ export async function runSemgrep(extractDir) {
     extractDir,
   ];
 
-  const semgrepBin = process.env.SEMGREP_PATH || 'semgrep';
+  const localVenvSemgrep = path.resolve('.venv', 'bin', 'semgrep');
+  const semgrepBin =
+    process.env.SEMGREP_PATH || (fsSync.existsSync(localVenvSemgrep) ? localVenvSemgrep : 'semgrep');
   const env = { ...process.env };
-  if (process.env.SEMGREP_PATH) {
+  if (semgrepBin !== 'semgrep') {
     env.PATH = `${path.dirname(semgrepBin)}${path.delimiter}${env.PATH || ''}`;
   }
 

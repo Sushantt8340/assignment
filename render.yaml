@@ -7,9 +7,11 @@ databases:
 services:
   - type: web
     name: aegis-scan-backend
-    runtime: docker
+    runtime: node
     rootDir: backend
     plan: free
+    buildCommand: npm ci --omit=dev && python3 -m venv .venv && .venv/bin/pip install --no-cache-dir semgrep
+    startCommand: npm start
     envVars:
       - key: PORT
         value: "4000"
