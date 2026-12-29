@@ -1,0 +1,27 @@
+databases:
+  - name: aegis-scan-db
+    plan: free
+    databaseName: aegis_scan
+    user: aegis_scan
+
+services:
+  - type: web
+    name: aegis-scan-backend
+    runtime: docker
+    rootDir: backend
+    plan: free
+    envVars:
+      - key: PORT
+        value: "4000"
+      - key: FRONTEND_ORIGIN
+        value: "https://aegis-scan-app.netlify.app"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aegis-scan-db
+          property: connectionString
+      - key: AI_PROVIDER
+        value: "gemini"
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
