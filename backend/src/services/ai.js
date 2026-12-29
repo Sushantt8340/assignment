@@ -14,9 +14,10 @@ const fixSchema = z.object({
 });
 
 export class AiUnavailableError extends Error {
-  constructor(message = 'AI unavailable') {
+  constructor(message = 'AI unavailable', statusCode = 503) {
     super(message);
     this.name = 'AiUnavailableError';
+    this.statusCode = statusCode;
   }
 }
 
@@ -59,7 +60,7 @@ async function callProvider(prompt) {
 
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
     if (!res.ok) {
-      const err = new AiUnavailableError(`AI HTTP ${res.status}`);
+      const err = new AiUnavailableError(`AI HTTP ${res.status}`, 502);
       err.retryable = res.status === 429 || res.status >= 500;
       throw err;
     }
@@ -75,7 +76,7 @@ async function callProvider(prompt) {
     return { rawText, model };
   } catch (err) {
     if (err instanceof AiUnavailableError) throw err;
-    const wrapped = new AiUnavailableError('AI request failed');
+    const wrapped = new AiUnavailableError('AI request failed', 502);
     wrapped.retryable = true;
     throw wrapped;
   } finally {
@@ -91,7 +92,11 @@ async function callWithRetry(prompt, schema) {
       return { ...parsed, model_used: model };
     } catch (err) {
       const canRetry = attempt === 0 && (!(err instanceof AiUnavailableError) || err.retryable);
-      if (!canRetry) throw err instanceof AiUnavailableError ? err : new AiUnavailableError('Invalid AI JSON');
+      if (!canRetry) {
+        throw err instanceof AiUnavailableError
+          ? err
+          : new AiUnavailableError('Invalid AI JSON response', 422);
+      }
       await new Promise((r) => setTimeout(r, 600));
     }
   }

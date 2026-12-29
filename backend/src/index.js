@@ -12,10 +12,34 @@ import projectsRouter from './routes/projects.js';
 import scansRouter from './routes/scans.js';
 
 const app = express();
-const port = Number(process.env.PORT) || 4000;
+const port = Number(process.env.PORT) || 3000;
 
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
+const allowedOrigins = new Set(
+  [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    ...(process.env.FRONTEND_ORIGIN ? process.env.FRONTEND_ORIGIN.split(',') : []),
+    ...(process.env.ENVIRONMENT_URL ? process.env.ENVIRONMENT_URL.split(',') : []),
+  ]
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean)
+);
+
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.has(origin.replace(/\/$/, ''))) {
+        return cb(null, true);
+      }
+      cb(Object.assign(new Error('CORS origin not allowed'), { status: 403 }));
+    },
+  })
+);
 app.use(express.json());
+
+app.get('/health', (_req, res) => {
+  res.status(200).json({ ok: true, status: 'healthy' });
+});
 
 app.use('/api/projects', projectsRouter);
 app.use('/api', scansRouter);
@@ -39,8 +63,8 @@ async function initSchema() {
 
 initSchema()
   .then(() => {
-    app.listen(port, () => {
-      console.log(`AegisScan backend listening on http://localhost:${port}`);
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`AegisScan backend listening on http://0.0.0.0:${port}`);
     });
   })
   .catch((err) => {

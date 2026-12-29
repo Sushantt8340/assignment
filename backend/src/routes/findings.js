@@ -103,7 +103,7 @@ router.post('/:id/ai/explain', async (req, res, next) => {
     res.json({ cached: false, ...rows[0] });
   } catch (err) {
     if (err instanceof AiUnavailableError) {
-      return res.status(503).json({ error: 'AI unavailable, retry', code: 'AI_UNAVAILABLE' });
+      return res.status(err.statusCode || 503).json({ error: err.message || 'AI unavailable, retry', code: 'AI_UNAVAILABLE' });
     }
     next(err);
   }
@@ -143,7 +143,7 @@ router.post('/:id/ai/fix', async (req, res, next) => {
     res.json({ cached: false, ...rows[0] });
   } catch (err) {
     if (err instanceof AiUnavailableError) {
-      return res.status(503).json({ error: 'AI unavailable, retry', code: 'AI_UNAVAILABLE' });
+      return res.status(err.statusCode || 503).json({ error: err.message || 'AI unavailable, retry', code: 'AI_UNAVAILABLE' });
     }
     next(err);
   }

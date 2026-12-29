@@ -7,16 +7,16 @@ databases:
 services:
   - type: web
     name: aegis-scan-backend
-    runtime: node
+    runtime: docker
     rootDir: backend
     plan: free
-    buildCommand: npm ci --omit=dev && python3 -m venv .venv && .venv/bin/pip install --no-cache-dir semgrep
-    startCommand: npm start
     envVars:
       - key: PORT
-        value: "4000"
+        value: "3000"
       - key: FRONTEND_ORIGIN
         value: "https://aegis-scan-app.netlify.app"
+      - key: ENVIRONMENT_URL
+        sync: false
       - key: DATABASE_URL
         fromDatabase:
           name: aegis-scan-db

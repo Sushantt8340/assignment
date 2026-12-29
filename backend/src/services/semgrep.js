@@ -40,6 +40,8 @@ export async function runSemgrep(extractDir) {
   const args = [
     '--json',
     '--metrics=off',
+    '--jobs',
+    '1',
     '--config',
     'p/javascript',
     '--config',
